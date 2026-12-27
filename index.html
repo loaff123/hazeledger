@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>HazeLedger · PM₂.₅ sensitivity</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+    <script type="module" src="./app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap flow">
+        <div class="brand">
+          <svg width="39" height="40" viewBox="0 0 40 40" aria-hidden="true">
+            <g stroke="#0e7277" stroke-width="3" fill="none" stroke-linecap="round">
+              <path d="M3 12H15L21 6H36M3 20H18L24 14H36M3 28H20L26 22H36" />
+              <path stroke="#b64f25" d="M23 36L29 30H36" />
+            </g></svg
+          >HazeLedger
+        </div>
+        <div class="actions flow">
+          <button id="guide" data-t="Method|原理"></button>
+          <button id="lang">简中</button>
+          <button id="open" data-t="Import|导入"></button>
+          <input
+            type="file"
+            id="file"
+            aria-labelledby="open"
+            hidden
+            accept=".json,application/json"
+          />
+          <button id="download" class="primary" data-t="↓ Save JSON|↓ 保存 JSON"></button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="error" role="alert"></div>
+      <div class="flow setup">
+        <div>
+          <span class="tag" data-t="PM₂.₅   /   12 hours|PM₂.₅   /   12 小时"></span>
+          <h1 data-t="NowCast sensitivity|NowCast 敏感性分析"></h1>
+        </div>
+        <div class="flow">
+          <button id="bulk" data-t="Paste 12 ranges|粘贴 12 个区间"></button>
+          <div class="picker">
+            <label for="case" class="tag" data-t="Scenario|场景"></label
+            ><select id="case"></select>
+          </div>
+        </div>
+      </div>
+      <p id="credit"></p>
+      <p id="central"></p>
+      <div class="dashboard">
+        <section id="chart">
+          <div class="flow top">
+            <div>
+              <h2 data-t="Attainable range|可达范围"></h2>
+              <p class="headline" aria-live="polite">
+                <span id="range"></span> <span class="unit">µg/m³</span>
+              </p>
+            </div>
+            <div class="modes">
+              <button value="min" id="minimum" data-t="Minimum|最小值"></button
+              ><button value="max" id="maximum" data-t="Maximum|最大值"></button>
+            </div>
+          </div>
+          <div class="axis">
+            <span></span>
+            <div id="plot">
+              <svg id="path" viewBox="0 0 1200 250" preserveAspectRatio="none" aria-hidden="true">
+                <polyline
+                  fill="none"
+                  stroke="#77e2d2"
+                  stroke-width="2"
+                  vector-effect="non-scaling-stroke"
+                />
+              </svg>
+              <div id="bars"></div>
+            </div>
+          </div>
+          <div class="flow caption">
+            <span data-t="Hours ago|距今小时数"></span
+            ><span data-t="0 = most recent|0 = 最近一小时"></span>
+          </div>
+          <div class="flow legend">
+            <span><i class="key interval"></i><span data-t="Allowed|允许范围"></span></span>
+            <span id="observed"><i class="key dot"></i><span data-t="Observed|观测值"></span></span>
+            <span><i class="key point"></i><span data-t="Selected path|所选方案"></span></span>
+            <span
+              ><i class="key diamond"></i><span data-t="Inside interval|严格在区间内"></span
+            ></span>
+          </div>
+        </section>
+        <section class="editor">
+          <div class="flow">
+            <h2 id="hour"></h2>
+            <span class="tag unit-label">µg/m³</span>
+          </div>
+          <div class="flow step">
+            <button id="older" data-t="← Older|← 上一小时"></button
+            ><button id="newer" data-t="Newer →|下一小时 →"></button>
+          </div>
+          <p
+            class="tip"
+            data-t="Select a column to inspect or edit that hour.|选择图中任一列，查看或编辑对应时段。"
+          ></p>
+          <div class="stat"><strong id="value"></strong><span id="position"></span></div>
+          <div class="flow detail">
+            <span data-t="Weight share|权重占比"></span><b id="share"></b>
+          </div>
+          <form id="edit" novalidate>
+            <div class="fields">
+              <label
+                ><span data-t="Lower|下限"></span
+                ><input id="lo" type="text" inputmode="decimal" maxlength="12"
+              /></label>
+              <label
+                ><span data-t="Upper|上限"></span
+                ><input id="hi" type="text" inputmode="decimal" maxlength="12"
+              /></label>
+            </div>
+            <div id="invalid" role="alert"></div>
+            <button class="primary" id="apply" data-t="Apply range|应用区间"></button>
+          </form>
+        </section>
+      </div>
+      <section class="comparison">
+        <div class="summary">
+          <div class="tag" data-t="Endpoint check|端点检验"></div>
+          <h2 id="verdict"></h2>
+          <p id="gap"></p>
+          <p id="truncated"></p>
+          <p id="factor"></p>
+        </div>
+        <div>
+          <table>
+            <caption data-t="Comparison in µg/m³|结果对比（µg/m³）"></caption>
+            <thead>
+              <tr>
+                <th scope="col" data-t="Method|方法"></th>
+                <th scope="col" data-t="Minimum|最小值"></th>
+                <th scope="col" data-t="Maximum|最大值"></th>
+              </tr>
+            </thead>
+            <tbody id="methods"></tbody>
+          </table>
+          <p id="work"></p>
+        </div>
+      </section>
+      <footer
+        data-t="Scenario analysis only. The ranges are assumptions. Saved reports contain all input intervals and stay local unless shared.|仅用于情景分析。输入区间属于假设。报告包含全部输入区间，仅保存在本机，除非自行分享。"
+      ></footer>
+    </main>
+    <dialog id="method" aria-labelledby="title">
+      <div class="flow">
+        <h2 id="title" data-t="How it works|计算原理"></h2>
+        <button id="close" data-t="Close|关闭"></button>
+      </div>
+      <div id="help"></div>
+    </dialog>
+    <dialog id="batch" aria-labelledby="btitle">
+      <div class="flow">
+        <h2 id="btitle" data-t="Paste hourly intervals|粘贴小时区间"></h2>
+        <button id="cancel" data-t="Cancel|取消"></button>
+      </div>
+      <p>
+        <label
+          for="matrix"
+          data-t="Newest first, 12 lines. Enter lower and upper limits in µg/m³ separated by a comma or tab. Use up to one decimal.|从最近一小时开始，共 12 行。每行输入上下限，用逗号或制表符分隔。单位 µg/m³，最多一位小数。"
+        ></label>
+      </p>
+      <textarea id="matrix" rows="12" spellcheck="false" maxlength="2048"></textarea>
+      <p role="alert" id="problem"></p>
+      <button class="primary" id="replace" data-t="Apply all ranges|应用全部区间"></button>
+    </dialog>
+  </body>
+</html>
