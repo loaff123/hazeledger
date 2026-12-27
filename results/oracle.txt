@@ -1,0 +1,1 @@
+{"seed":660779,"boxes":608,"histories":628251,"lowMisses":1,"highMisses":1,"largest":"531441","seeded":600}
