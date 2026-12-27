@@ -1,5 +1,7 @@
 # HazeLedger
 
+[Try HazeLedger · 在线体验](https://loaff123.github.io/hazeledger/)
+
 In a 12-hour PM₂.₅ record from Baldwin County, checking all 4,096 combinations of hourly endpoints gives 11.492 to 13.412 µg/m³. Letting readings move **inside the very same intervals** widens the range to 11.376 to 13.493. The readings come from a monitor. The ±1.0 µg/m³ perturbation is an experiment.
 
 HazeLedger computes the smallest and largest weighted concentrations possible under the 12-hour particulate NowCast formula on a 0.1 µg/m³ grid. The smallest and largest hourly readings determine the weight, so moving one hour can change the influence of eleven others. Inspect the two histories that reach the extremes before trusting a shortcut.
